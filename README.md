@@ -22,3 +22,15 @@ This project implements a Software-Defined Networking (SDN) system using Mininet
 ### 1. Start Network Topology
 ```bash
 sudo python3 networkTopo.py
+
+### 2. Strat forward or redirect on another terminal
+```bash
+ryu_manager ryu_forward.py
+ryu_manager ryu_redirect.py
+
+### 3. Test connection
+back to mininet
+```bash
+mininet -> pingall
+mininet -> client ping -c 3 10.0.1.2
+mininet -> client ping -c 3 10.0.1.3
