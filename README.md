@@ -36,4 +36,7 @@ back to mininet
 mininet -> pingall
 mininet -> client ping -c 3 10.0.1.2
 mininet -> client ping -c 3 10.0.1.3
+
+# Start client (connects to Server1 but may be redirected)
+mininet> client python3 client.py
 ```
