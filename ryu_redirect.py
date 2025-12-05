@@ -79,8 +79,8 @@ class RyuRedirect(app_manager.RyuApp):
             out_port = ofproto.OFPP_FLOOD
 
         # 重定向逻辑：将所有来自Client的流量重定向到Server2
-        client_mac = "00:00:00:00:00:05"  # Client MAC地址
-        server2_mac = "00:00:00:00:00:03"  # Server2 MAC地址
+        client_mac = "00:00:00:00:00:03"  # Client MAC地址
+        server2_mac = "00:00:00:00:00:02"  # Server2 MAC地址
         
         if src == client_mac:
             # 重定向到Server2（忽略原始目的地址）
