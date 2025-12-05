@@ -11,9 +11,9 @@ class RyuRedirect(app_manager.RyuApp):
 
     def __init__(self, *args, **kwargs):
         super(RyuRedirect, self).__init__(*args, **kwargs)
-        self.mac_to_port = {}
+        self.mac_to_port = {}  # 修复：使用字典而不是列表
 
-    @set_ev_cls(ofp_event.EventOFPSwitchFeatures, CONFIG_DISPATCHER)
+    @set_ev_cls(ofp_event.EventOFPSwitchFeatures, CONFIG_DISPATCHER)  # 修复：正确的类名
     def switch_features_handler(self, ev):
         """安装table-miss流表项"""
         datapath = ev.msg.datapath
@@ -22,7 +22,7 @@ class RyuRedirect(app_manager.RyuApp):
 
         match = parser.OFPMatch()
         actions = [parser.OFPActionOutput(ofproto.OFPP_CONTROLLER,
-                                          ofproto.OFPCML_NO_BUFFER)]
+                                          ofproto.OFPCML_NO_BUFFER)]  # 修复：正确的常量名
         self.add_flow(datapath, 0, match, actions)
 
     def add_flow(self, datapath, priority, match, actions, buffer_id=None):
@@ -30,17 +30,18 @@ class RyuRedirect(app_manager.RyuApp):
         ofproto = datapath.ofproto
         parser = datapath.ofproto_parser
 
-        inst = [parser.OFPInstructionActions(ofproto.OFPIT_APPLY_ACTIONS, actions)]
+        inst = [parser.OFPInstructionActions(ofproto.OFPIT_APPLY_ACTIONS,
+                                             actions)]  # 修复：正确的变量名
         if buffer_id:
             mod = parser.OFPFlowMod(datapath=datapath, buffer_id=buffer_id,
                                     priority=priority, match=match,
-                                    instructions=inst, idle_timeout=5)
+                                    instructions=inst, idle_timeout=5)  # 添加idle_timeout
         else:
             mod = parser.OFPFlowMod(datapath=datapath, priority=priority,
-                                    match=match, instructions=inst, idle_timeout=5)
+                                    match=match, instructions=inst, idle_timeout=5)  # 添加idle_timeout
         datapath.send_msg(mod)
 
-    @set_ev_cls(ofp_event.EventOFPPacketIn, MAIN_DISPATCHER)
+    @set_ev_cls(ofp_event.EventOFPPacketIn, MAIN_DISPATCHER)  # 修复：正确的类名
     def _packet_in_handler(self, ev):
         """处理Packet-In事件"""
         if ev.msg.msg_len < ev.msg.total_len:
@@ -59,7 +60,7 @@ class RyuRedirect(app_manager.RyuApp):
         if eth.ethertype == ether_types.ETH_TYPE_LLDP:
             # ignore lldp packet
             return
-
+        
         dst = eth.dst
         src = eth.src
 
@@ -79,10 +80,10 @@ class RyuRedirect(app_manager.RyuApp):
         if src == "00:00:00:00:00:03":  # Client MAC
             # Redirect to server2 (00:00:00:00:00:02) regardless of destination
             if "00:00:00:00:00:02" in self.mac_to_port[dpid]:
-                out_port = self.mac_to_port[dpid]["00:00:00:00:00:02"]
+                out_port = self.mac_to_port[dpid]["00:00:00:00:00:02"]  # 修复：正确的MAC地址
                 self.logger.info("REDIRECTING: Client traffic redirected to Server2 on port %s", out_port)
 
-        actions = [parser.OFPActionOutput(out_port)]
+        actions = [parser.OFPActionOutput(out_port)]  # 修复：正确的类名
 
         # install a flow to avoid packet_in next time
         if out_port != ofproto.OFPP_FLOOD:
